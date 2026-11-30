@@ -24,9 +24,9 @@ class QueryFilterDto
         #[QueryFilter(expr: Comparison::GTE)]
         public readonly ?string $q6 = null,
         #[QueryFilter(expr: Comparison::IN)]
-        public readonly ?array $q7 = null,
+        public readonly string|array|null $q7 = null,
         #[QueryFilter(expr: Comparison::NIN)]
-        public readonly ?array $q8 = null,
+        public readonly string|array|null $q8 = null,
         #[QueryFilter(expr: Comparison::CONTAINS)]
         public readonly ?string $q9 = null,
         #[QueryFilter(expr: Comparison::MEMBER_OF)]

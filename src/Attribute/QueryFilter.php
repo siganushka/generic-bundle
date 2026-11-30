@@ -11,7 +11,7 @@ class QueryFilter
 {
     /**
      * @param string|null              $field       Define entity field name
-     * @param string|array             $expr        Define comparison expressions
+     * @param string|array             $expr        Define comparison expressions, IN/NIN accept scalars as single-element arrays
      * @param \Closure|array|null|null $when        Define whether the comparison expressions applies to the query
      * @param bool                     $forceOnNull define how to query NULL values
      */

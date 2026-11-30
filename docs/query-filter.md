@@ -31,11 +31,13 @@ class ProductQueryDto
 | 参数 | 默认值 | 说明 |
 | --- | --- | --- |
 | `field` | 属性名 | 实体字段名，属性名与字段名不一致时使用 |
-| `expr` | `Comparison::EQ` | 比较表达式，支持字符串或子属性数组 |
+| `expr` | `Comparison::EQ` | 比较表达式，支持字符串或子属性数组；`IN`/`NIN` 也接受标量，按单元素数组处理 |
 | `when` | `null` | 回调或可调用数组，返回 `false` 时跳过该条件 |
 | `forceOnNull` | `false` | 是否将 `null`、空字符串作为有效条件参与查询 |
 
 支持的表达式：`EQ`、`NEQ`、`LT`、`LTE`、`GT`、`GTE`、`IN`、`NIN`、`CONTAINS`、`MEMBER_OF`、`STARTS_WITH`、`ENDS_WITH`。
+
+`IN`/`NIN` 的值以数组形式传入，同时也接受标量，会按单元素数组处理，因此 `?categoryIds[]=1&categoryIds[]=2` 与 `?categoryIds=1` 都能正常工作。
 
 未开启 `forceOnNull` 时，值为 `null`、空字符串或空数组的条件会被自动跳过；开启后，`null` 或空字符串会生成 `IS NULL` 条件，可用于筛选“未设置”的数据。
 

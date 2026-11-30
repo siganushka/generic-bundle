@@ -170,6 +170,16 @@ class GenericEntityRepositoryTest extends TestCase
         ];
 
         yield [
+            new QueryFilterDto(q7: 'q7_value'),
+            'f.q7 IN(:q7)',
+        ];
+
+        yield [
+            new QueryFilterDto(q8: 'q8_value'),
+            'f.q8 NOT IN(:q8)',
+        ];
+
+        yield [
             new QueryFilterDto(q13: new DateRangeDto()),
             null,
         ];
