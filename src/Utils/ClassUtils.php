@@ -22,13 +22,24 @@ class ClassUtils
 
     /**
      * Strips the Doctrine proxy marker from a class name, if present.
+     *
+     * @template T of object
+     *
+     * @param T|class-string<T> $objectOrClass
+     *
+     * @return class-string<T>
      */
-    public static function getRealClass(string $class): string
+    public static function getRealClass(object|string $objectOrClass): string
     {
+        $class = \is_object($objectOrClass) ? $objectOrClass::class : $objectOrClass;
+
         if (false === $pos = strrpos($class, self::PROXY_MARKER)) {
             return $class;
         }
 
-        return substr($class, $pos + \strlen(self::PROXY_MARKER));
+        /** @var class-string<T> */
+        $class = substr($class, $pos + \strlen(self::PROXY_MARKER));
+
+        return $class;
     }
 }

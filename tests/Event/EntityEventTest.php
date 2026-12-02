@@ -29,6 +29,7 @@ class EntityEventTest extends TestCase
         static::assertSame($entity, $event->getEntity());
         static::assertSame([], $event->getContext());
         static::assertSame($entity::class.'.'.$eventAlias, $event::getName($entity::class));
+        // @phpstan-ignore argument.type (synthetic proxy class name is not a real class)
         static::assertSame($entity::class.'.'.$eventAlias, $event::getName('DoctrineProxies\\__CG__\\'.$entity::class));
     }
 

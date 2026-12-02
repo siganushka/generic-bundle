@@ -22,7 +22,13 @@ class ClassUtilsTest extends TestCase
     #[DataProvider('realClassProvider')]
     public function testGetRealClass(string $class, string $expected): void
     {
+        // @phpstan-ignore argument.type, argument.templateType (provider contains synthetic proxy class names)
         static::assertSame($expected, ClassUtils::getRealClass($class));
+    }
+
+    public function testGetRealClassWithObject(): void
+    {
+        static::assertSame(Foo::class, ClassUtils::getRealClass(new Foo()));
     }
 
     public static function realClassProvider(): iterable

@@ -34,6 +34,11 @@ abstract class AbstractEntityEvent extends Event
         return $this->context;
     }
 
+    /**
+     * @template TEntity of object
+     *
+     * @param class-string<TEntity> $entityFqcn
+     */
     public static function getName(string $entityFqcn): string
     {
         $eventAlias = ClassUtils::generateAlias(static::class);
