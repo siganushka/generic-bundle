@@ -39,6 +39,6 @@ abstract class AbstractEntityEvent extends Event
         $eventAlias = ClassUtils::generateAlias(static::class);
         $eventAlias = str_replace(['entity_', '_event'], '', $eventAlias);
 
-        return \sprintf('%s.%s', $entityFqcn, $eventAlias);
+        return \sprintf('%s.%s', ClassUtils::getRealClass($entityFqcn), $eventAlias);
     }
 }

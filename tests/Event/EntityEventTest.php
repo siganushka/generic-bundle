@@ -29,6 +29,7 @@ class EntityEventTest extends TestCase
         static::assertSame($entity, $event->getEntity());
         static::assertSame([], $event->getContext());
         static::assertSame($entity::class.'.'.$eventAlias, $event::getName($entity::class));
+        static::assertSame($entity::class.'.'.$eventAlias, $event::getName('DoctrineProxies\\__CG__\\'.$entity::class));
     }
 
     public static function entityEventProvider(): iterable

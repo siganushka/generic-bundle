@@ -6,6 +6,8 @@ namespace Siganushka\GenericBundle\Utils;
 
 class ClassUtils
 {
+    private const PROXY_MARKER = '\\__CG__\\';
+
     /**
      * @param object|class-string $objectOrClass
      */
@@ -16,5 +18,17 @@ class ClassUtils
         $class = preg_replace('/([a-z])([A-Z])/', '$1_$2', end($parts));
 
         return strtolower($class);
+    }
+
+    /**
+     * Strips the Doctrine proxy marker from a class name, if present.
+     */
+    public static function getRealClass(string $class): string
+    {
+        if (false === $pos = strrpos($class, self::PROXY_MARKER)) {
+            return $class;
+        }
+
+        return substr($class, $pos + \strlen(self::PROXY_MARKER));
     }
 }
