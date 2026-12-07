@@ -8,7 +8,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Siganushka\GenericBundle\Tests\Fixtures\ApiController;
 use Siganushka\GenericBundle\Tests\Fixtures\WebController;
-use Symfony\Component\Routing\Loader\AttributeRouteControllerLoader;
+use Symfony\Component\Routing\Loader\AttributeClassLoader;
 use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Routing\Route;
 
@@ -17,7 +17,7 @@ class CrudTest extends TestCase
     #[DataProvider('apiRoutesProvider')]
     public function testApiController(string $routeName, string $path, array $methods, string $controller, ?string $idRequirement): void
     {
-        $loader = new AttributeRouteControllerLoader();
+        $loader = self::createLoader();
         $routes = $loader->load(ApiController::class);
 
         /** @var Route */
@@ -31,7 +31,7 @@ class CrudTest extends TestCase
     #[DataProvider('webRoutesProvider')]
     public function testWebController(string $routeName, string $path, array $methods, string $controller, ?string $idRequirement): void
     {
-        $loader = new AttributeRouteControllerLoader();
+        $loader = self::createLoader();
         $routes = $loader->load(WebController::class);
 
         /** @var Route */
@@ -40,6 +40,18 @@ class CrudTest extends TestCase
         static::assertSame($methods, $route->getMethods());
         static::assertSame($controller, $route->getDefault('_controller'));
         static::assertSame($idRequirement, $route->getRequirement('id'));
+    }
+
+    private static function createLoader(): AttributeClassLoader
+    {
+        // Symfony < 8.2 provides the controller loader from FrameworkBundle,
+        // >= 8.2 from the Routing component (the former is deprecated).
+        /** @var class-string<AttributeClassLoader> $class */
+        $class = class_exists('Symfony\Component\Routing\Loader\AttributeRouteControllerLoader')
+            ? 'Symfony\Component\Routing\Loader\AttributeRouteControllerLoader'
+            : 'Symfony\Bundle\FrameworkBundle\Routing\AttributeRouteControllerLoader';
+
+        return new $class();
     }
 
     public static function apiRoutesProvider(): iterable
