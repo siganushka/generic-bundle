@@ -13,7 +13,7 @@ trait GetItemTrait
 {
     use OperationsTrait;
 
-    #[Route('/{id<\d+>}', methods: 'GET')]
+    #[Route('/{id}', methods: 'GET')]
     public function getItem(SerializerInterface $serializer, string $id): JsonResponse
     {
         $entity = $this->findEntity($id);

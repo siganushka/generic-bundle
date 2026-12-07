@@ -18,7 +18,7 @@ trait EditTrait
 {
     use WebOperationsTrait;
 
-    #[Route('/{id<\d+>}/edit', methods: ['GET', 'POST'])]
+    #[Route('/{id}/edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, Environment $twig, UrlGeneratorInterface $urlGenerator, string $id): Response
     {
         $entity = $this->findEntity($id);

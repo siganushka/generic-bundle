@@ -14,7 +14,7 @@ trait PutItemTrait
 {
     use OperationsTrait;
 
-    #[Route('/{id<\d+>}', methods: ['PUT', 'PATCH'])]
+    #[Route('/{id}', methods: ['PUT', 'PATCH'])]
     public function putItem(Request $request, SerializerInterface $serializer, string $id): JsonResponse
     {
         $entity = $this->findEntity($id);

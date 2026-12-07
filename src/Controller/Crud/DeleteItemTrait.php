@@ -12,7 +12,7 @@ trait DeleteItemTrait
 {
     use OperationsTrait;
 
-    #[Route('/{id<\d+>}', methods: 'DELETE')]
+    #[Route('/{id}', methods: 'DELETE')]
     public function deleteItem(string $id): Response
     {
         $entity = $this->findEntity($id);

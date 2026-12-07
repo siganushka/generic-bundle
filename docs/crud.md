@@ -39,9 +39,9 @@ class ProductController
 | --- | --- | --- |
 | `GetCollectionTrait` | `GET /` | 分页数据或数组，默认使用 `KnpPaginator` 分页 |
 | `PostCollectionTrait` | `POST /` | 创建成功 `201`，表单校验失败 `422` |
-| `GetItemTrait` | `GET /{id<\d+>}` | 单条数据 |
-| `PutItemTrait` | `PUT/PATCH /{id<\d+>}` | 更新成功 `200`，表单校验失败 `422` |
-| `DeleteItemTrait` | `DELETE /{id<\d+>}` | 删除成功 `204` |
+| `GetItemTrait` | `GET /{id}` | 单条数据 |
+| `PutItemTrait` | `PUT/PATCH /{id}` | 更新成功 `200`，表单校验失败 `422` |
+| `DeleteItemTrait` | `DELETE /{id}` | 删除成功 `204` |
 
 `PUT` 按全量提交处理，`PATCH` 按部分提交处理，`clearMissing` 为 `false`。
 
@@ -143,9 +143,9 @@ class ProductController
 | --- | --- | --- |
 | `IndexTrait` | `GET /` | `product/index.html.twig` |
 | `NewTrait` | `GET/POST /new` | `product/form.html.twig` |
-| `ShowTrait` | `GET /{id<\d+>}` | `product/show.html.twig` |
-| `EditTrait` | `GET/POST /{id<\d+>}/edit` | `product/form.html.twig` |
-| `DeleteTrait` | `GET /{id<\d+>}/delete` | 无，处理完成后重定向 |
+| `ShowTrait` | `GET /{id}` | `product/show.html.twig` |
+| `EditTrait` | `GET/POST /{id}/edit` | `product/form.html.twig` |
+| `DeleteTrait` | `GET /{id}/delete` | 无，处理完成后重定向 |
 
 模板目录取控制器类名转下划线小写并去掉 `controller`，如 `ProductController` 为 `product/`，`ProductCategoryController` 为 `product_category/`。
 
@@ -156,6 +156,6 @@ class ProductController
 
 ### 注意事项
 
-- 非自增主键，例如 `UUID`，需在控制器类上覆盖 `id` 约束：`#[Route('/users', requirements: ['id' => Requirement::UUID_V7])]`；
+- `{id}` 默认没有格式约束，可按需在控制器类上覆盖：`#[Route('/users', requirements: ['id' => Requirement::UUID_V7])]`；
 - `REST` 相关 `trait` 依赖 `symfony/serializer` 与 `knplabs/knp-components`，`Web` 相关 `trait` 依赖 `twig/twig`；
 - 控制器需要注册为服务并开启自动装配，以注入 `EntityManagerInterface`、`EventDispatcherInterface`、`FormFactoryInterface`。

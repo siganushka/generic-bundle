@@ -17,7 +17,7 @@ trait DeleteTrait
 {
     use WebOperationsTrait;
 
-    #[Route('/{id<\d+>}/delete', methods: 'GET')]
+    #[Route('/{id}/delete', methods: 'GET')]
     public function delete(Request $request, CsrfTokenManagerInterface $tokenManager, UrlGeneratorInterface $urlGenerator, string $id): RedirectResponse
     {
         $entity = $this->findEntity($id);

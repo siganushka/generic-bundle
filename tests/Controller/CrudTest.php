@@ -8,7 +8,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Siganushka\GenericBundle\Tests\Fixtures\ApiController;
 use Siganushka\GenericBundle\Tests\Fixtures\WebController;
-use Symfony\Bundle\FrameworkBundle\Routing\AttributeRouteControllerLoader;
+use Symfony\Component\Routing\Loader\AttributeRouteControllerLoader;
 use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Routing\Route;
 
@@ -46,9 +46,9 @@ class CrudTest extends TestCase
     {
         yield ['siganushka_generic_tests_fixtures_api_getcollection', '/api/users', ['GET'], 'Siganushka\GenericBundle\Tests\Fixtures\ApiController::getCollection', null];
         yield ['siganushka_generic_tests_fixtures_api_postcollection', '/api/users', ['POST'], 'Siganushka\GenericBundle\Tests\Fixtures\ApiController::postCollection', null];
-        yield ['siganushka_generic_tests_fixtures_api_getitem', '/api/users/{id}', ['GET'], 'Siganushka\GenericBundle\Tests\Fixtures\ApiController::getItem', '\d+'];
-        yield ['siganushka_generic_tests_fixtures_api_putitem', '/api/users/{id}', ['PUT', 'PATCH'], 'Siganushka\GenericBundle\Tests\Fixtures\ApiController::putItem', '\d+'];
-        yield ['siganushka_generic_tests_fixtures_api_deleteitem', '/api/users/{id}', ['DELETE'], 'Siganushka\GenericBundle\Tests\Fixtures\ApiController::deleteItem', '\d+'];
+        yield ['siganushka_generic_tests_fixtures_api_getitem', '/api/users/{id}', ['GET'], 'Siganushka\GenericBundle\Tests\Fixtures\ApiController::getItem', null];
+        yield ['siganushka_generic_tests_fixtures_api_putitem', '/api/users/{id}', ['PUT', 'PATCH'], 'Siganushka\GenericBundle\Tests\Fixtures\ApiController::putItem', null];
+        yield ['siganushka_generic_tests_fixtures_api_deleteitem', '/api/users/{id}', ['DELETE'], 'Siganushka\GenericBundle\Tests\Fixtures\ApiController::deleteItem', null];
     }
 
     public static function webRoutesProvider(): iterable

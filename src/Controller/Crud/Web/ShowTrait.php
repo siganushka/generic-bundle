@@ -13,7 +13,7 @@ trait ShowTrait
 {
     use WebOperationsTrait;
 
-    #[Route('/{id<\d+>}', methods: 'GET')]
+    #[Route('/{id}', methods: 'GET')]
     public function show(Environment $twig, string $id): Response
     {
         $entity = $this->findEntity($id);
