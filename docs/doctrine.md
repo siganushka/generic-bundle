@@ -133,10 +133,10 @@ $foo->getDeleted(): int;        // 返回删除标记，为 0 时表明未被删
 $foo->setDeleted(int $deleted); // 设置删除标记，删除数据时自动填充
 ```
 
-> 建议仅在必要时使用此功能，其一些已知的限制：
-> 1、如果实体设置了唯一索引，需要将 `deleted` 字段纳入联合索引。
-> 2、删除标记默认使用实体自增主键填充，对于非自增或复合主键，将使用随机的删除标记以避免多次删除时索引冲突。
-> 3、如果实体是被引用方，逻辑删除后引用方查询时将提示异常，因此建议将引用方和被引用方同时使用逻辑删除。
+> 建议仅在必要时使用此功能，其存在一些已知的限制：
+> - 如果实体包含唯一索引，需要将 `deleted` 字段纳入联合索引。
+> - 删除标记默认使用实体自增主键填充，对于非自增或复合主键，将使用随机的删除标记填充以避免多次删除时索引冲突。
+> - 如果实体是被引用方，逻辑删除后从引用方获取时将显示 `EntityNotFoundException`，因此建议将引用方和被引用方同时使用逻辑删除。
 
 ### DateRange
 
@@ -185,14 +185,14 @@ class Category extends AbstractNestable
 }
 
 $category = new Category();
-$category->getParent(): ?self;          // 获取父节点
-$category->getChildren(): Collection;   // 获取子节点
-$category->getAncestors(bool $includeSelf = false): array;    // 获取所有祖先节点
-$category->getSiblings(bool $includeSelf = false): array;     // 获取所有同级节点（兄弟节点）
-$category->getDescendants(bool $includeSelf = false): array;  // 获取所有后代节点
-$category->getDepth(): int;                                   // 获取节点深度
-$category->isRoot(): bool;                                    // 是否为根节点
-$category->isLeaf(): bool;                                    // 是否为叶子节点
+$category->getParent(): ?self;                                  // 获取父节点
+$category->getChildren(): Collection;                           // 获取子节点
+$category->getAncestors(bool $includeSelf = false): array;      // 获取所有祖先节点
+$category->getSiblings(bool $includeSelf = false): array;       // 获取所有同级节点（兄弟节点）
+$category->getDescendants(bool $includeSelf = false): array;    // 获取所有后代节点
+$category->getDepth(): int;                                     // 获取节点深度
+$category->isRoot(): bool;                                      // 是否为根节点
+$category->isLeaf(): bool;                                      // 是否为叶子节点
 ```
 
 `NestableRepository` 额外提供 `findByParent()`，用于查询指定父节点的直接子节点。
