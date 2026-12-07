@@ -6,8 +6,12 @@ namespace Siganushka\GenericBundle\Controller\Crud\Web;
 
 use Siganushka\GenericBundle\Controller\Crud\OperationsTrait;
 use Siganushka\GenericBundle\Utils\ClassUtils;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\FlashBagAwareSessionInterface;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Translation\TranslatableMessage;
 
 trait WebOperationsTrait
 {
@@ -19,6 +23,18 @@ trait WebOperationsTrait
         if ($session instanceof FlashBagAwareSessionInterface) {
             $session->getFlashBag()->add($type, $message);
         }
+    }
+
+    protected function addSuccessMessage(Request $request, string $message): void
+    {
+        $this->addFlashMessage($request, 'success', new TranslatableMessage($message));
+    }
+
+    protected function redirectToIndex(UrlGeneratorInterface $urlGenerator): RedirectResponse
+    {
+        $route = \sprintf('app_%s_index', $this->getControllerAlias());
+
+        return new RedirectResponse($urlGenerator->generate($route, []), Response::HTTP_SEE_OTHER);
     }
 
     protected function getControllerAlias(): string

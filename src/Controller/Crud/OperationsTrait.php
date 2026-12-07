@@ -25,6 +25,7 @@ use Symfony\Contracts\Service\Attribute\Required;
 
 trait OperationsTrait
 {
+    public const OPERATION_LIST = 'LIST';
     public const OPERATION_READ = 'READ';
     public const OPERATION_CREATE = 'CREATE';
     public const OPERATION_UPDATE = 'UPDATE';
@@ -92,6 +93,11 @@ trait OperationsTrait
         $this->paginationUsed = $paginationUsed ?? true;
     }
 
+    /**
+     * Override to customize the collection query. When queryDtoClass is
+     * configured, the denormalized DTO is passed as the first argument, so
+     * the override signature must match the configured DTO class.
+     */
     protected function createEntityQueryBuilder(): QueryBuilder
     {
         $er = $this->entityManager->getRepository($this->entityName);
@@ -101,18 +107,23 @@ trait OperationsTrait
             : $er->createQueryBuilder('entity');
     }
 
-    protected function createEntity(): object
+    protected function createEntity(mixed ...$args): object
     {
         $er = $this->entityManager->getRepository($this->entityName);
 
         return $er instanceof GenericEntityRepository
-            ? $er->createNew()
-            : (new \ReflectionClass($er->getClassName()))->newInstanceArgs();
+            ? $er->createNew(...$args)
+            : (new \ReflectionClass($er->getClassName()))->newInstanceArgs($args);
     }
 
     protected function findEntity(int|string $id): object
     {
         $er = $this->entityManager->getRepository($this->entityName);
+        $metadata = $this->entityManager->getClassMetadata($this->entityName);
+
+        if ($this->entityIdentifier === $metadata->getSingleIdentifierFieldName()) {
+            return $er->find($id) ?? throw new NotFoundHttpException('Not Found');
+        }
 
         return $er->findOneBy([$this->entityIdentifier => $id])
             ?? throw new NotFoundHttpException('Not Found');
@@ -127,23 +138,23 @@ trait OperationsTrait
         return $this->formFactory->create($this->entityForm, $data, $options);
     }
 
-    protected function commitEntity(string $operation, object $entity): void
+    protected function commitEntity(string $operation, object $entity, array $context = []): void
     {
         [$callable, $preEvent, $postEvent] = match ($operation) {
             self::OPERATION_CREATE => [
                 static fn (EntityManagerInterface $em) => $em->persist($entity),
-                new EntityBeforeCreateEvent($entity),
-                new EntityCreatedEvent($entity),
+                new EntityBeforeCreateEvent($entity, $context),
+                new EntityCreatedEvent($entity, $context),
             ],
             self::OPERATION_UPDATE => [
                 static fn () => null,
-                new EntityBeforeUpdateEvent($entity),
-                new EntityUpdatedEvent($entity),
+                new EntityBeforeUpdateEvent($entity, $context),
+                new EntityUpdatedEvent($entity, $context),
             ],
             self::OPERATION_DELETE => [
                 static fn (EntityManagerInterface $em) => $em->remove($entity),
-                new EntityBeforeDeleteEvent($entity),
-                new EntityDeletedEvent($entity),
+                new EntityBeforeDeleteEvent($entity, $context),
+                new EntityDeletedEvent($entity, $context),
             ],
             default => throw new BadRequestHttpException('Unexpected operation.'),
         };
@@ -163,9 +174,10 @@ trait OperationsTrait
         }
     }
 
-    protected function isGrantedForOperation(string $operation, object $entity): bool
+    protected function isGrantedForOperation(string $operation, ?object $entity = null): bool
     {
         return \in_array($operation, [
+            self::OPERATION_LIST,
             self::OPERATION_READ,
             self::OPERATION_CREATE,
             self::OPERATION_UPDATE,

@@ -69,6 +69,6 @@ class CrudTest extends TestCase
         yield ['siganushka_generic_tests_fixtures_web_new', '/users/new', ['GET', 'POST'], 'Siganushka\GenericBundle\Tests\Fixtures\WebController::new', Requirement::UUID_V7];
         yield ['siganushka_generic_tests_fixtures_web_show', '/users/{id}', ['GET'], 'Siganushka\GenericBundle\Tests\Fixtures\WebController::show', Requirement::UUID_V7];
         yield ['siganushka_generic_tests_fixtures_web_edit', '/users/{id}/edit', ['GET', 'POST'], 'Siganushka\GenericBundle\Tests\Fixtures\WebController::edit', Requirement::UUID_V7];
-        yield ['siganushka_generic_tests_fixtures_web_delete', '/users/{id}/delete', ['GET'], 'Siganushka\GenericBundle\Tests\Fixtures\WebController::delete', Requirement::UUID_V7];
+        yield ['siganushka_generic_tests_fixtures_web_delete', '/users/{id}/delete', ['POST'], 'Siganushka\GenericBundle\Tests\Fixtures\WebController::delete', Requirement::UUID_V7];
     }
 }

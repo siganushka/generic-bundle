@@ -17,7 +17,7 @@ trait DeleteTrait
 {
     use WebOperationsTrait;
 
-    #[Route('/{id}/delete', methods: 'GET')]
+    #[Route('/{id}/delete', methods: 'POST')]
     public function delete(Request $request, CsrfTokenManagerInterface $tokenManager, UrlGeneratorInterface $urlGenerator, string $id): RedirectResponse
     {
         $entity = $this->findEntity($id);
@@ -25,22 +25,17 @@ trait DeleteTrait
             throw new AccessDeniedException();
         }
 
-        $token = new CsrfToken('delete'.$id, $request->query->getString('_token'));
-        if ($tokenManager->isTokenValid($token)) {
-            $this->commitEntity(self::OPERATION_DELETE, $entity);
-
-            $metadata = $this->entityManager->getClassMetadata($entity::class);
-            $identifier = $metadata->getFieldValue($entity, $metadata->getSingleIdentifierFieldName());
-
-            $message = \sprintf('Entity %s deleted successfully!', $entity::class);
-            $this->addFlashMessage($request, 'success', new TranslatableMessage($message, ['%id%' => $identifier]));
-        } else {
+        $tokenId = \sprintf('delete_%s_%s', $this->getControllerAlias(), $id);
+        $token = new CsrfToken($tokenId, $request->request->getString('_token'));
+        if (!$tokenManager->isTokenValid($token)) {
             $this->addFlashMessage($request, 'danger', new TranslatableMessage('Invalid csrf token.'));
+
+            return $this->redirectToIndex($urlGenerator);
         }
 
-        $route = \sprintf('app_%s_index', $this->getControllerAlias());
-        $url = $urlGenerator->generate($route, []);
+        $this->commitEntity(self::OPERATION_DELETE, $entity);
+        $this->addSuccessMessage($request, \sprintf('Entity %s deleted successfully!', $entity::class));
 
-        return new RedirectResponse($url, RedirectResponse::HTTP_SEE_OTHER);
+        return $this->redirectToIndex($urlGenerator);
     }
 }

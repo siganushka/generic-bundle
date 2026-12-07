@@ -5,13 +5,11 @@ declare(strict_types=1);
 namespace Siganushka\GenericBundle\Controller\Crud\Web;
 
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
-use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
-use Symfony\Component\Translation\TranslatableMessage;
 use Twig\Environment;
 
 trait EditTrait
@@ -32,17 +30,9 @@ trait EditTrait
 
         if ($form->isSubmitted() && $form->isValid()) {
             $this->commitEntity(self::OPERATION_UPDATE, $entity);
+            $this->addSuccessMessage($request, \sprintf('Entity %s updated successfully!', $entity::class));
 
-            $metadata = $this->entityManager->getClassMetadata($entity::class);
-            $identifier = $metadata->getFieldValue($entity, $metadata->getSingleIdentifierFieldName());
-
-            $message = \sprintf('Entity %s updated successfully!', $entity::class);
-            $this->addFlashMessage($request, 'success', new TranslatableMessage($message, ['%id%' => $identifier]));
-
-            $route = \sprintf('app_%s_index', $this->getControllerAlias());
-            $url = $urlGenerator->generate($route, []);
-
-            return new RedirectResponse($url, Response::HTTP_SEE_OTHER);
+            return $this->redirectToIndex($urlGenerator);
         }
 
         $template = \sprintf('%s/form.html.twig', $this->getTemplateAlias());
