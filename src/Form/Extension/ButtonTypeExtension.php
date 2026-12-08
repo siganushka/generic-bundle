@@ -15,7 +15,7 @@ class ButtonTypeExtension extends AbstractTypeExtension
         $resolver->setDefaults([
             'label' => 'generic.submit',
             'translation_domain' => 'messages',
-            'priority' => -128,
+            'priority' => -1024,
         ]);
     }
 
