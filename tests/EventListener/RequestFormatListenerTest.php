@@ -79,7 +79,6 @@ final class RequestFormatListenerTest extends TestCase
     private function createListener(array $rules): RequestFormatListener
     {
         $listener = new RequestFormatListener();
-
         foreach ($rules as [$pattern, $format]) {
             $listener->addMatcher(new PathRequestMatcher($pattern), $format);
         }
