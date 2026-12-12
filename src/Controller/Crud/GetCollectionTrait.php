@@ -19,7 +19,7 @@ trait GetCollectionTrait
     #[Route(methods: 'GET')]
     public function getCollection(Request $request, SerializerInterface $serializer, ?PaginatorInterface $paginator = null): JsonResponse
     {
-        if (!$this->isGrantedForOperation(self::OPERATION_LIST)) {
+        if (!$this->isGrantedForOperation(self::OPERATION_LIST, null)) {
             throw new AccessDeniedException();
         }
 

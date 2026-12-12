@@ -69,7 +69,7 @@ class ProductController
 默认所有操作均放行，按业务覆盖 `isGrantedForOperation()` 即可，返回 `false` 时抛出 `AccessDeniedException`。`READ` 为单条查询，`LIST` 为集合查询；集合授权时没有具体实体，`$entity` 为 `null`：
 
 ```php
-protected function isGrantedForOperation(string $operation, ?object $entity = null): bool
+protected function isGrantedForOperation(string $operation, ?object $entity): bool
 {
     return match ($operation) {
         self::OPERATION_READ,

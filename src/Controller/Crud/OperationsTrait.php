@@ -174,7 +174,7 @@ trait OperationsTrait
         }
     }
 
-    protected function isGrantedForOperation(string $operation, ?object $entity = null): bool
+    protected function isGrantedForOperation(string $operation, ?object $entity): bool
     {
         return \in_array($operation, [
             self::OPERATION_LIST,

@@ -48,7 +48,7 @@ class CrudController
         $this->commitEntity($operation, $entity, $context);
     }
 
-    protected function isGrantedForOperation(string $operation, ?object $entity = null): bool
+    protected function isGrantedForOperation(string $operation, ?object $entity): bool
     {
         $this->operations[] = $operation;
 

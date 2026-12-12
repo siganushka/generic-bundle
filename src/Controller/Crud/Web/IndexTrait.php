@@ -19,7 +19,7 @@ trait IndexTrait
     #[Route(methods: 'GET')]
     public function index(Request $request, DenormalizerInterface $denormalizer, Environment $twig, ?PaginatorInterface $paginator = null): Response
     {
-        if (!$this->isGrantedForOperation(self::OPERATION_LIST)) {
+        if (!$this->isGrantedForOperation(self::OPERATION_LIST, null)) {
             throw new AccessDeniedException();
         }
 
