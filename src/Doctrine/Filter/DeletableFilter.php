@@ -16,8 +16,9 @@ class DeletableFilter extends SQLFilter
      */
     public function addFilterConstraint(ClassMetadata $targetEntity, string $targetTableAlias): string
     {
-        if ($targetEntity->reflClass?->implementsInterface(DeletableInterface::class)) {
-            return \sprintf('%s.%s = 0', $targetTableAlias, DeletableListener::FIELD_NAME);
+        if ($targetEntity->reflClass?->implementsInterface(DeletableInterface::class)
+            && $targetEntity->hasField(DeletableListener::FIELD_NAME)) {
+            return \sprintf('%s.%s = 0', $targetTableAlias, $targetEntity->getColumnName(DeletableListener::FIELD_NAME));
         }
 
         return '';

@@ -16,24 +16,28 @@ class NestableListener
             return;
         }
 
-        $metadata->mapManyToOne([
-            'targetEntity' => $metadata->getName(),
-            'fieldName' => 'parent',
-            'inversedBy' => 'children',
-            'joinColumns' => [
-                [
-                    'name' => \sprintf('parent_%s', $identifier = $metadata->getSingleIdentifierFieldName()),
-                    'referencedColumnName' => $identifier,
+        if (!$metadata->hasAssociation('parent')) {
+            $metadata->mapManyToOne([
+                'targetEntity' => $metadata->getName(),
+                'fieldName' => 'parent',
+                'inversedBy' => 'children',
+                'joinColumns' => [
+                    [
+                        'name' => \sprintf('parent_%s', $identifier = $metadata->getSingleIdentifierFieldName()),
+                        'referencedColumnName' => $identifier,
+                    ],
                 ],
-            ],
-        ]);
+            ]);
+        }
 
-        $metadata->mapOneToMany([
-            'targetEntity' => $metadata->getName(),
-            'fieldName' => 'children',
-            'mappedBy' => 'parent',
-            'cascade' => ['all'],
-            'orphanRemoval' => true,
-        ]);
+        if (!$metadata->hasAssociation('children')) {
+            $metadata->mapOneToMany([
+                'targetEntity' => $metadata->getName(),
+                'fieldName' => 'children',
+                'mappedBy' => 'parent',
+                'cascade' => ['all'],
+                'orphanRemoval' => true,
+            ]);
+        }
     }
 }
