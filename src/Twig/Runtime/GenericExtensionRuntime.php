@@ -10,13 +10,26 @@ class GenericExtensionRuntime implements RuntimeExtensionInterface
 {
     public function highlight(string $subject, string $search, string $class = 'text-danger'): string
     {
-        if (empty($search)) {
-            return $subject;
+        $search = trim($search);
+        if ('' === $search) {
+            return htmlspecialchars($subject, \ENT_QUOTES | \ENT_SUBSTITUTE, 'UTF-8');
         }
 
-        $pattern = preg_quote(trim($search));
-        $replacement = \sprintf('<strong class="%s">$0</strong>', htmlspecialchars($class));
+        $pattern = preg_quote($search, '/');
+        $parts = preg_split("/({$pattern})/ui", $subject, -1, \PREG_SPLIT_DELIM_CAPTURE);
+        if (false === $parts) {
+            return htmlspecialchars($subject, \ENT_QUOTES | \ENT_SUBSTITUTE, 'UTF-8');
+        }
 
-        return preg_replace("/({$pattern})/ui", $replacement, $subject) ?? $subject;
+        $escapedClass = htmlspecialchars($class, \ENT_QUOTES | \ENT_SUBSTITUTE, 'UTF-8');
+        $result = '';
+        foreach ($parts as $index => $part) {
+            $escapedPart = htmlspecialchars($part, \ENT_QUOTES | \ENT_SUBSTITUTE, 'UTF-8');
+            $result .= 1 === ($index % 2)
+                ? \sprintf('<strong class="%s">%s</strong>', $escapedClass, $escapedPart)
+                : $escapedPart;
+        }
+
+        return $result;
     }
 }
