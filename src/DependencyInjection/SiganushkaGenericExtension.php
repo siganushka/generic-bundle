@@ -51,7 +51,8 @@ class SiganushkaGenericExtension extends Extension implements PrependExtensionIn
             $container->removeDefinition('siganushka_generic.request_format_listener');
         }
 
-        if ($container::willBeAvailable('siganushka/doctrine-contracts', TimestampableInterface::class, ['siganushka/generic-bundle'])) {
+        if ($container::willBeAvailable('siganushka/doctrine-contracts', TimestampableInterface::class, ['siganushka/generic-bundle'])
+            && $container::willBeAvailable('doctrine/orm', \Doctrine\ORM\Events::class, ['siganushka/generic-bundle'])) {
             $loader->load('doctrine.php');
 
             if (!$config['doctrine']['table_prefix']) {

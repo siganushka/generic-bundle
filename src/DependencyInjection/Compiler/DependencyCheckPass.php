@@ -19,7 +19,7 @@ class DependencyCheckPass implements CompilerPassInterface
     public function process(ContainerBuilder $container): void
     {
         foreach (self::DEPENDENCY_MAPPING as $serviceId => $dependencyId) {
-            if (!$container->hasDefinition($dependencyId)) {
+            if (!$container->has($dependencyId)) {
                 $container->removeDefinition($serviceId);
             }
         }
