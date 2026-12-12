@@ -62,8 +62,8 @@ trait OperationsTrait
      * @param class-string<object>                 $entityName
      * @param class-string<FormTypeInterface>|null $entityForm
      * @param class-string<object>|null            $queryDtoClass
-     * @param array<int, string>|null              $serializationCollectionGroups
-     * @param array<int, string>|null              $serializationItemGroups
+     * @param array<int, string>|string|null       $serializationCollectionGroups
+     * @param array<int, string>|string|null       $serializationItemGroups
      * @param array<string, mixed>|null            $serializationCollectionContext
      * @param array<string, mixed>|null            $serializationItemContext
      */
@@ -72,8 +72,8 @@ trait OperationsTrait
         ?string $entityIdentifier = null,
         ?string $entityForm = null,
         ?string $queryDtoClass = null,
-        ?array $serializationCollectionGroups = null,
-        ?array $serializationItemGroups = null,
+        array|string|null $serializationCollectionGroups = null,
+        array|string|null $serializationItemGroups = null,
         ?array $serializationCollectionContext = null,
         ?array $serializationItemContext = null,
         ?bool $transactionUsed = null,
@@ -182,6 +182,6 @@ trait OperationsTrait
             self::OPERATION_CREATE,
             self::OPERATION_UPDATE,
             self::OPERATION_DELETE,
-        ]);
+        ], true);
     }
 }

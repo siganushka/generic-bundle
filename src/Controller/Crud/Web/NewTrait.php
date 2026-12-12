@@ -35,9 +35,13 @@ trait NewTrait
             return $this->redirectToIndex($urlGenerator);
         }
 
+        $status = $form->isSubmitted() && !$form->isValid()
+            ? Response::HTTP_UNPROCESSABLE_ENTITY
+            : Response::HTTP_OK;
+
         $template = \sprintf('%s/form.html.twig', $this->getTemplateAlias());
         $content = $twig->render($template, ['form' => $form->createView()]);
 
-        return new Response($content);
+        return new Response($content, $status);
     }
 }
