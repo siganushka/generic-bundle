@@ -115,10 +115,19 @@ class GenericEntityRepository extends EntityRepository
             return [self::createExpression($filter->expr, $field, $value)];
         }
 
+        if (!\is_object($value)) {
+            return [];
+        }
+
         $expressions = [];
         foreach ($filter->expr as $subProperty => $subExpr) {
-            if (!self::shouldSkip($value->$subProperty, $filter->forceOnNull)) {
-                $expressions[] = self::createExpression($subExpr, $field, $value->$subProperty);
+            if (!property_exists($value, $subProperty)) {
+                continue;
+            }
+
+            $subValue = $value->$subProperty;
+            if (!self::shouldSkip($subValue, $filter->forceOnNull)) {
+                $expressions[] = self::createExpression($subExpr, $field, $subValue);
             }
         }
 

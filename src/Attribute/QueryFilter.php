@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Siganushka\GenericBundle\Attribute;
 
-use Doctrine\ORM\Query\Expr\Comparison;
+use Doctrine\Common\Collections\Expr\Comparison;
 
 #[\Attribute(\Attribute::TARGET_PROPERTY | \Attribute::IS_REPEATABLE)]
 class QueryFilter
