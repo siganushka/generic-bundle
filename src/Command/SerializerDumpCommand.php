@@ -74,9 +74,11 @@ class SerializerDumpCommand extends Command
             }
         }
 
-        // Clears serialization directory after collected data.
+        // Clears serialization directory after collected data when dumping all entities.
         $filesystem = new Filesystem();
-        $filesystem->remove($this->serializationDir);
+        if (!$input->getArgument('entity')) {
+            $filesystem->remove($this->serializationDir);
+        }
 
         foreach ($collectedEntities as $entityName => $attributes) {
             $yaml = Yaml::dump([$entityName => compact('attributes')], 4, 4, Yaml::DUMP_EMPTY_ARRAY_AS_SEQUENCE);
