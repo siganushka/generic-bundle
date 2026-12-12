@@ -19,7 +19,7 @@ class FormController
     /**
      * @var array<string, FormTypeInterface>
      */
-    private array $types;
+    private array $types = [];
 
     /**
      * @param iterable<int, FormTypeInterface> $formTypes

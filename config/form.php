@@ -23,6 +23,7 @@ return static function (ContainerConfigurator $container): void {
             ->tag('form.type_extension', ['priority' => -128])
 
         ->set('siganushka_generic.form.money_type_extension', MoneyTypeExtension::class)
+            ->arg('$translator', service('translator')->ignoreOnInvalid())
             ->tag('form.type_extension')
 
         ->set('siganushka_generic.form.button_type_extension', ButtonTypeExtension::class)
