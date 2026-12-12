@@ -37,12 +37,18 @@ class DecoratingKnpPaginator implements PaginatorInterface
             $limit ??= $request->query->getInt('size');
         }
 
-        /** @var int */
-        $limitThreshold = $options[self::LIMIT_THRESHOLD] ?? self::LIMIT_THRESHOLD_VALUE;
-        if ($limit && $limit > $limitThreshold) {
-            $limit = $limitThreshold;
+        $page = max(1, $page ?? 1);
+
+        if (null !== $limit) {
+            $limit = max(1, $limit);
+
+            /** @var int */
+            $limitThreshold = $options[self::LIMIT_THRESHOLD] ?? self::LIMIT_THRESHOLD_VALUE;
+            if ($limit > $limitThreshold) {
+                $limit = $limitThreshold;
+            }
         }
 
-        return $this->decorated->paginate($target, $page ?? 1, $limit, $options);
+        return $this->decorated->paginate($target, $page, $limit, $options);
     }
 }
