@@ -25,5 +25,9 @@ class ExcelUtilsTest extends TestCase
         yield [26, 'AA'];
         yield [27, 'AB'];
         yield [28, 'AC'];
+        yield [51, 'AZ'];
+        yield [52, 'BA'];
+        yield [701, 'ZZ'];
+        yield [702, 'AAA'];
     }
 }

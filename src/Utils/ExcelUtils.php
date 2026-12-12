@@ -29,16 +29,12 @@ class ExcelUtils
             throw new \InvalidArgumentException('The number cannot be less than zero.');
         }
 
-        $points = [];
-        while (true) {
-            if ($number < 26) {
-                $points[] = $number;
-                break;
-            }
-            $number -= 26;
-            $points[] = 0;
+        $result = '';
+        while ($number >= 0) {
+            $result = \chr(65 + ($number % 26)).$result;
+            $number = intdiv($number, 26) - 1;
         }
 
-        return implode('', array_map(static fn (int $point) => \chr(65 + $point), $points));
+        return $result;
     }
 }
