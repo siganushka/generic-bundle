@@ -35,7 +35,7 @@ class FormErrorNormalizer implements NormalizerInterface
         $type = $context[self::TYPE] ?? $this->defaultContext[self::TYPE];
         $status = $context[self::STATUS] ?? $this->defaultContext[self::STATUS];
 
-        $detail = $this->convertFormErrorToStirng($object) ?? 'Validation Failed.';
+        $detail = $this->convertFormErrorToString($object) ?? 'Validation Failed.';
         $data = ProblemJsonResponse::createAsArray($detail, $status, type: $type);
 
         if ($context[self::ERRORS] ?? $this->defaultContext[self::ERRORS]) {
@@ -57,7 +57,7 @@ class FormErrorNormalizer implements NormalizerInterface
         ];
     }
 
-    public function convertFormErrorToStirng(FormInterface $data, bool $deep = true, bool $showLabel = true): ?string
+    public function convertFormErrorToString(FormInterface $data, bool $deep = true, bool $showLabel = true): ?string
     {
         $errors = $data->getErrors($deep);
         if (0 === $errors->count()) {
@@ -86,13 +86,21 @@ class FormErrorNormalizer implements NormalizerInterface
         return \sprintf('%s: %s', $label, $error->getMessage());
     }
 
+    /**
+     * @deprecated since 1.3, use convertFormErrorToString() instead
+     */
+    public function convertFormErrorToStirng(FormInterface $data, bool $deep = true, bool $showLabel = true): ?string
+    {
+        return $this->convertFormErrorToString($data, $deep, $showLabel);
+    }
+
     private function convertFormChildrenToArray(FormInterface $data): array
     {
         $children = [];
 
         foreach ($data->all() as $child) {
             $childData = [
-                'error' => $this->convertFormErrorToStirng($child, false, false),
+                'error' => $this->convertFormErrorToString($child, false, false),
             ];
 
             $isExpandedChoice = $child->getConfig()->hasOption('choices')
