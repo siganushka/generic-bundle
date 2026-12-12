@@ -125,7 +125,7 @@ abstract class AbstractNestable implements NestableInterface
         foreach ($this->children as $child) {
             $descendants[] = $child;
             if (!$child->isLeaf()) {
-                $descendants = array_merge($descendants, $child->getDescendants());
+                array_push($descendants, ...$child->getDescendants());
             }
         }
 
