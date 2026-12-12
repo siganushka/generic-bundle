@@ -16,7 +16,7 @@ trait NewTrait
 {
     use WebOperationsTrait;
 
-    #[Route('/new', methods: ['GET', 'POST'])]
+    #[Route('/new', methods: ['GET', 'POST'], priority: 10)]
     public function new(Request $request, Environment $twig, UrlGeneratorInterface $urlGenerator): Response
     {
         $entity = $this->createEntity();
