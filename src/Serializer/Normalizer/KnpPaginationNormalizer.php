@@ -35,11 +35,13 @@ class KnpPaginationNormalizer implements NormalizerInterface, NormalizerAwareInt
      */
     public function normalize($object, ?string $format = null, array $context = []): array
     {
+        $items = iterator_to_array($object->getItems(), false);
+
         return [
             $context[self::TOTAL_COUNT_KEY] ?? $this->defaultContext[self::TOTAL_COUNT_KEY] => $object->getTotalItemCount(),
             $context[self::CURRENT_PAGE_KEY] ?? $this->defaultContext[self::CURRENT_PAGE_KEY] => $object->getCurrentPageNumber(),
             $context[self::ITEMS_PER_PAGE_KEY] ?? $this->defaultContext[self::ITEMS_PER_PAGE_KEY] => $object->getItemNumberPerPage(),
-            $context[self::ITEMS_KEY] ?? $this->defaultContext[self::ITEMS_KEY] => $this->normalizer->normalize($object->getItems(), $format, $context),
+            $context[self::ITEMS_KEY] ?? $this->defaultContext[self::ITEMS_KEY] => $this->normalizer->normalize($items, $format, $context),
         ];
     }
 

@@ -51,6 +51,33 @@ class KnpPaginationNormalizerTest extends TestCase
         ], $normalizerWithContext->normalize($pagination));
     }
 
+    public function testNormalizeItemsKeysReset(): void
+    {
+        $normalizer = $this->createNormalizerWithContext();
+
+        $pagination = new SlidingPagination();
+        $pagination->setCurrentPageNumber(2);
+        $pagination->setItemNumberPerPage(10);
+        $pagination->setTotalItemCount(12);
+        $pagination->setItems([10 => 'foo', 11 => 'bar']);
+
+        static::assertSame([
+            'totalCount' => 12,
+            'currentPage' => 2,
+            'itemsPerPage' => 10,
+            'items' => ['foo', 'bar'],
+        ], $normalizer->normalize($pagination));
+
+        $pagination->setItems(new \ArrayIterator(['a' => 'foo', 'b' => 'bar']));
+
+        static::assertSame([
+            'totalCount' => 12,
+            'currentPage' => 2,
+            'itemsPerPage' => 10,
+            'items' => ['foo', 'bar'],
+        ], $normalizer->normalize($pagination));
+    }
+
     public function testSupportsNormalization(): void
     {
         $normalizer = $this->createNormalizerWithContext();
