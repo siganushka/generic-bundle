@@ -40,8 +40,11 @@ $json = $serializer->serialize($form, 'json');
 }
 ```
 
-- `detail` 取第一个错误，非根表单会带上字段标签；
-- `errors` 为树形结构，记录每个子字段的错误信息；
+- `detail` 取整棵表单树的第一条错误，非根表单会自动拼接字段标签
+- `errors` 采用 `{ error, children? }` 同构树结构：
+  - **Nullsafe 与同构**：所有节点统一包含 `error`（没有错误时为 `null`），便于统一取值与递归遍历
+  - **错误隔离与透传**：自身错误（`error`）与子字段（`children`）分离，无保留键冲突，子表单组件可直接透传 `children`
+  - **展开选项收敛**：`expanded: true` 的 `ChoiceType` 不展开内部选项节点，避免大量可选项产生冗余的 `null` 键
 - 可通过上下文常量 `FormErrorNormalizer::TYPE`、`STATUS`、`ERRORS` 覆盖默认值。
 
 `CRUD` 的 `POST`、`PUT`、`PATCH` 在表单校验失败时即使用该序列化器返回 `422`。
