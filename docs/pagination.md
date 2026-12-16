@@ -39,28 +39,10 @@ public function getCollection(
 | `defaultSize` | `null` | 未传条数时的每页条数，仅能通过该属性指定 |
 | `maxSize` | `100` | 每页条数上限，**覆盖**全局值而非取最小值，因此可以放宽 |
 
-### 配置层级
-
-接口级优先于项目级，两者都未指定时由 `Knp` 兜底：
-
-1. 接口级：参数上的 `#[MapPageQuery]`
-2. 项目级：覆盖 `PageQueryValueResolver` 的构造参数
-
-```yaml
-services:
-    siganushka_generic.page_query_value_resolver:
-        arguments:
-            $pageName: page
-            $sizeName: size
-            $maxSize: 50
-```
-
-3. 兜底：`size` 为 `null` 时由 `knp_paginator.default_options.default_limit` 决定每页条数
-
 ### 行为约定
 
 - 分页参数只做边界收紧，不抛异常：非数字、`0`、负数都会被夹到合法值
-- `size` 为 `null` 时原样传递给 `paginate()`，由 `Knp` 兜底，此时不会写入任何默认值
+- `size` 为 `null` 且未指定 `defaultSize` 时原样传递给 `paginate()`，由 `knp_paginator.default_options.default_limit` 决定每页条数
 - 页码没有上限，越界行为由 `knp_paginator.default_options.page_out_of_range` 决定（默认 `ignore`，返回空集合）
 - 新接口只认 `size`，`limit` 不再作为别名
 
