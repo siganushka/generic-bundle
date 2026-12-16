@@ -9,13 +9,19 @@ use Doctrine\ORM\EntityRepository;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\Query;
 use Doctrine\ORM\QueryBuilder;
+use Knp\Component\Pager\Pagination\PaginationInterface;
+use Knp\Component\Pager\PaginatorInterface;
 use PHPUnit\Framework\TestCase;
+use Siganushka\GenericBundle\Dto\PageQueryDto;
 use Siganushka\GenericBundle\Event\AbstractEntityEvent;
 use Siganushka\GenericBundle\Tests\Fixtures\CrudController;
+use Siganushka\GenericBundle\Tests\Fixtures\WebCrudController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
 use Symfony\Component\Serializer\SerializerInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
+use Twig\Environment;
 
 class CrudTraitsTest extends TestCase
 {
@@ -27,7 +33,7 @@ class CrudTraitsTest extends TestCase
         $serializer = $this->createMock(SerializerInterface::class);
         $serializer->method('serialize')->willReturn('[]');
 
-        $response = $controller->getCollection(new Request(), $serializer);
+        $response = $controller->getCollection(new Request(), $serializer, new PageQueryDto());
 
         static::assertSame('[]', $response->getContent());
         static::assertSame(['LIST'], $controller->operations);
@@ -40,7 +46,7 @@ class CrudTraitsTest extends TestCase
 
         $this->expectException(AccessDeniedException::class);
 
-        $controller->getCollection(new Request(), $this->createMock(SerializerInterface::class));
+        $controller->getCollection(new Request(), $this->createMock(SerializerInterface::class), new PageQueryDto());
     }
 
     public function testItemUsesReadOperation(): void
@@ -92,7 +98,53 @@ class CrudTraitsTest extends TestCase
         $this->expectException(\LogicException::class);
         $this->expectExceptionMessage('Pagination is enabled');
 
-        $controller->getCollection(new Request(), $this->createMock(SerializerInterface::class));
+        $controller->getCollection(new Request(), $this->createMock(SerializerInterface::class), new PageQueryDto());
+    }
+
+    public function testPaginationPassesPageQueryDto(): void
+    {
+        $controller = new CrudController(paginationUsed: true);
+        $controller->queryBuilder = $this->createQueryBuilder([]);
+
+        $pagination = $this->createMock(PaginationInterface::class);
+        $paginator = $this->createMock(PaginatorInterface::class);
+        $paginator->expects(static::once())
+            ->method('paginate')
+            ->with(static::isInstanceOf(Query::class), 2, 20)
+            ->willReturn($pagination)
+        ;
+
+        $serializer = $this->createMock(SerializerInterface::class);
+        $serializer->method('serialize')->with($pagination, 'json', ['groups' => 'std_class.collection'])->willReturn('{}');
+
+        $response = $controller->getCollection(new Request(), $serializer, new PageQueryDto(2, 20), $paginator);
+
+        static::assertSame('{}', $response->getContent());
+    }
+
+    public function testIndexPassesPageQueryDto(): void
+    {
+        $controller = new WebCrudController(paginationUsed: true);
+        $controller->queryBuilder = $this->createQueryBuilder([]);
+
+        $pagination = $this->createMock(PaginationInterface::class);
+        $paginator = $this->createMock(PaginatorInterface::class);
+        $paginator->expects(static::once())
+            ->method('paginate')
+            ->with(static::isInstanceOf(Query::class), 3, 50)
+            ->willReturn($pagination)
+        ;
+
+        $twig = $this->createMock(Environment::class);
+        $twig->expects(static::once())
+            ->method('render')
+            ->with(static::stringContains('index.html.twig'), ['pagination' => $pagination])
+            ->willReturn('html')
+        ;
+
+        $response = $controller->index(new Request(), $this->createMock(DenormalizerInterface::class), $twig, new PageQueryDto(3, 50), $paginator);
+
+        static::assertSame('html', $response->getContent());
     }
 
     public function testQueryDtoRequiresDenormalizer(): void
@@ -102,7 +154,7 @@ class CrudTraitsTest extends TestCase
         $this->expectException(\LogicException::class);
         $this->expectExceptionMessage('DenormalizerInterface');
 
-        $controller->getCollection(new Request(), $this->createMock(SerializerInterface::class));
+        $controller->getCollection(new Request(), $this->createMock(SerializerInterface::class), new PageQueryDto());
     }
 
     public function testCommitEntityPassesContext(): void

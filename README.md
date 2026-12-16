@@ -20,6 +20,7 @@ $ composer require siganushka/generic-bundle
 - [类型验证](docs/constraint.md)
 - [CRUD 控制器](docs/crud.md)
 - [查询过滤](docs/query-filter.md)
+- [分页](docs/pagination.md)
 - [表单扩展](docs/form.md)
 - [序列化](docs/serializer.md)
 - [问题响应](docs/response.md)

@@ -64,6 +64,8 @@ class ProductController
 
 `{alias}` 为实体类名转下划线小写，如 `Product` 为 `product`，`ProductCategory` 为 `product_category`。
 
+集合分页通过注入 `PageQueryDto` 获取页码与条数，参数名与边界配置见 [分页](./pagination.md)。
+
 ### 授权
 
 默认所有操作均放行，按业务覆盖 `isGrantedForOperation()` 即可，返回 `false` 时抛出 `AccessDeniedException`。`READ` 为单条查询，`LIST` 为集合查询；集合授权时没有具体实体，`$entity` 为 `null`：

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Siganushka\GenericBundle\Controller\Crud\Web;
 
 use Knp\Component\Pager\PaginatorInterface;
+use Siganushka\GenericBundle\Dto\PageQueryDto;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -17,7 +18,7 @@ trait IndexTrait
     use WebOperationsTrait;
 
     #[Route(methods: 'GET')]
-    public function index(Request $request, DenormalizerInterface $denormalizer, Environment $twig, ?PaginatorInterface $paginator = null): Response
+    public function index(Request $request, DenormalizerInterface $denormalizer, Environment $twig, PageQueryDto $page, ?PaginatorInterface $paginator = null): Response
     {
         if (!$this->isGrantedForOperation(self::OPERATION_LIST, null)) {
             throw new AccessDeniedException();
@@ -37,7 +38,7 @@ trait IndexTrait
                 throw new \LogicException('Pagination is enabled but the "Knp\Component\Pager\PaginatorInterface" service is not available. Install "knplabs/knp-paginator-bundle" or disable pagination with configureCrud(paginationUsed: false).');
             }
 
-            $context['pagination'] = $paginator->paginate($query);
+            $context['pagination'] = $paginator->paginate($query, $page->page, $page->size);
         } else {
             $context['items'] = $query->getResult();
         }

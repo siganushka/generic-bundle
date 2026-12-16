@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Siganushka\GenericBundle\Tests\DependencyInjection;
 
 use PHPUnit\Framework\TestCase;
+use Siganushka\GenericBundle\Controller\ArgumentResolver\PageQueryValueResolver;
 use Siganushka\GenericBundle\DependencyInjection\SiganushkaGenericExtension;
 use Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument;
 use Symfony\Component\DependencyInjection\Compiler\ResolveChildDefinitionsPass;
@@ -25,6 +26,7 @@ final class SiganushkaGenericExtensionTest extends TestCase
             'service_container',
             'siganushka_generic.json_response_listener',
             'siganushka_generic.knp_paginator_decorator',
+            'siganushka_generic.page_query_value_resolver',
             'siganushka_generic.twig_extension',
             'siganushka_generic.twig_runtime',
             'siganushka_generic.security.mock_authenticator',
@@ -54,6 +56,11 @@ final class SiganushkaGenericExtensionTest extends TestCase
         /** @var Reference */
         $requestStack = $knpPaginatorDecorator->getArgument('$requestStack');
         static::assertSame('request_stack', $requestStack->__toString());
+
+        $pageQueryValueResolver = $container->getDefinition('siganushka_generic.page_query_value_resolver');
+        static::assertSame([
+            ['name' => PageQueryValueResolver::class],
+        ], $pageQueryValueResolver->getTag('controller.argument_value_resolver'));
 
         $twigExtension = $container->getDefinition('siganushka_generic.twig_extension');
         static::assertTrue($twigExtension->hasTag('twig.extension'));
@@ -125,6 +132,7 @@ final class SiganushkaGenericExtensionTest extends TestCase
             'service_container',
             'siganushka_generic.json_response_listener',
             'siganushka_generic.knp_paginator_decorator',
+            'siganushka_generic.page_query_value_resolver',
             'siganushka_generic.twig_extension',
             'siganushka_generic.twig_runtime',
             'siganushka_generic.security.mock_authenticator',

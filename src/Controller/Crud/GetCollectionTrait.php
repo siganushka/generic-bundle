@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Siganushka\GenericBundle\Controller\Crud;
 
 use Knp\Component\Pager\PaginatorInterface;
+use Siganushka\GenericBundle\Dto\PageQueryDto;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
@@ -17,7 +18,7 @@ trait GetCollectionTrait
     use OperationsTrait;
 
     #[Route(methods: 'GET')]
-    public function getCollection(Request $request, SerializerInterface $serializer, ?PaginatorInterface $paginator = null): JsonResponse
+    public function getCollection(Request $request, SerializerInterface $serializer, PageQueryDto $page, ?PaginatorInterface $paginator = null): JsonResponse
     {
         if (!$this->isGrantedForOperation(self::OPERATION_LIST, null)) {
             throw new AccessDeniedException();
@@ -40,7 +41,7 @@ trait GetCollectionTrait
                 throw new \LogicException('Pagination is enabled but the "Knp\Component\Pager\PaginatorInterface" service is not available. Install "knplabs/knp-paginator-bundle" or disable pagination with configureCrud(paginationUsed: false).');
             }
 
-            $data = $paginator->paginate($query);
+            $data = $paginator->paginate($query, $page->page, $page->size);
         } else {
             $data = $query->getResult();
         }

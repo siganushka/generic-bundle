@@ -44,4 +44,20 @@ class DependencyCheckPassTest extends TestCase
             ['service_container', 'knp_paginator', 'siganushka_generic.knp_paginator_decorator'],
         ];
     }
+
+    public function testKnpPaginatorPageNameParameter(): void
+    {
+        $container = new ContainerBuilder();
+        $container->register('siganushka_generic.page_query_value_resolver', \stdClass::class);
+
+        $compilerPass = new DependencyCheckPass();
+        $compilerPass->process($container);
+
+        static::assertSame([], $container->getDefinition('siganushka_generic.page_query_value_resolver')->getArguments());
+
+        $container->setParameter('knp_paginator.page_name', 'p');
+        $compilerPass->process($container);
+
+        static::assertSame('p', $container->getDefinition('siganushka_generic.page_query_value_resolver')->getArgument('$pageName'));
+    }
 }

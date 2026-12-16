@@ -23,5 +23,11 @@ class DependencyCheckPass implements CompilerPassInterface
                 $container->removeDefinition($serviceId);
             }
         }
+
+        if ($container->hasDefinition('siganushka_generic.page_query_value_resolver') && $container->hasParameter('knp_paginator.page_name')) {
+            $container->getDefinition('siganushka_generic.page_query_value_resolver')
+                ->setArgument('$pageName', $container->getParameter('knp_paginator.page_name'))
+            ;
+        }
     }
 }

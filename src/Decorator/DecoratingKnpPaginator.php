@@ -8,6 +8,9 @@ use Knp\Component\Pager\Pagination\PaginationInterface;
 use Knp\Component\Pager\PaginatorInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 
+/**
+ * @deprecated Use Siganushka\GenericBundle\Dto\PageQueryDto with Siganushka\GenericBundle\Attribute\MapPageQuery instead. Will be removed in 2.0.
+ */
 class DecoratingKnpPaginator implements PaginatorInterface
 {
     public const LIMIT_THRESHOLD = 'limit_threshold';

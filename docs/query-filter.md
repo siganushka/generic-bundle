@@ -105,5 +105,5 @@ protected function createEntityQueryBuilder(ProductQueryDto $dto): QueryBuilder
 
 ### 内置 DTO
 
-- `PageQueryDto`：提供带校验的 `page`、`size` 字段，可作为分页查询 `DTO` 的基类；
+- `PageQueryDto`：分页参数 DTO，用法见 [分页](./pagination.md)；
 - `DateRangeDto`：提供 `startAt`、`endAt` 两个时间字段，配合数组形式的 `expr` 使用。
