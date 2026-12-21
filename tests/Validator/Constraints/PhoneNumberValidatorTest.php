@@ -14,7 +14,7 @@ use Symfony\Component\Validator\Test\ConstraintValidatorTestCase;
  */
 class PhoneNumberValidatorTest extends ConstraintValidatorTestCase
 {
-    #[DataProvider('validPhoneNubmersProvider')]
+    #[DataProvider('validPhoneNumbersProvider')]
     public function testValid(?string $phoneNumber): void
     {
         $constraint = new PhoneNumber();
@@ -23,7 +23,7 @@ class PhoneNumberValidatorTest extends ConstraintValidatorTestCase
         $this->assertNoViolation();
     }
 
-    #[DataProvider('invalidPhoneNubmersProvider')]
+    #[DataProvider('invalidPhoneNumbersProvider')]
     public function testInvalid(string $phoneNumber): void
     {
         $constraint = new PhoneNumber();
@@ -36,7 +36,7 @@ class PhoneNumberValidatorTest extends ConstraintValidatorTestCase
         ;
     }
 
-    public static function validPhoneNubmersProvider(): iterable
+    public static function validPhoneNumbersProvider(): iterable
     {
         yield [null];
         yield [''];
@@ -52,7 +52,7 @@ class PhoneNumberValidatorTest extends ConstraintValidatorTestCase
         yield ['19877770000'];
     }
 
-    public static function invalidPhoneNubmersProvider(): iterable
+    public static function invalidPhoneNumbersProvider(): iterable
     {
         yield ['1391234567'];
         yield ['139123456789'];

@@ -32,7 +32,7 @@ class RoutesTest extends TestCase
     }
 
     #[DataProvider('routesProvider')]
-    public function testRotues(string $routeName, string $path, array $methods, string $controller): void
+    public function testRoutes(string $routeName, string $path, array $methods, string $controller): void
     {
         /** @var Route */
         $route = $this->routes->get($routeName);
