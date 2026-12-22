@@ -18,7 +18,7 @@
     "require-dev": {
         "composer/semver": "^3.0",
         "knplabs/knp-components": "^5.0",
-        "siganushka/doctrine-contracts": "^1.2",
+        "siganushka/doctrine-contracts": "^1.3 || ^1.4",
         "symfony/form": "^7.4|^8.0",
         "symfony/http-foundation": "^7.4|^8.0",
         "symfony/intl": "^7.4|^8.0",
@@ -55,7 +55,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "1.3.x-dev"
+            "dev-main": "1.4.x-dev"
         }
     }
 }
