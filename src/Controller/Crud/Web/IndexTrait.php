@@ -6,6 +6,7 @@ namespace Siganushka\GenericBundle\Controller\Crud\Web;
 
 use Knp\Component\Pager\PaginatorInterface;
 use Siganushka\GenericBundle\Dto\PageQueryDto;
+use Siganushka\GenericBundle\Repository\GenericEntityRepository;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -30,7 +31,8 @@ trait IndexTrait
         }
 
         $qb = $this->createEntityQueryBuilder(...$arguments);
-        $query = $qb->getQuery();
+        $er = $this->entityManager->getRepository($this->entityName);
+        $query = $er instanceof GenericEntityRepository ? $er->prepareQuery($qb->getQuery()) : $qb->getQuery();
 
         $context = [];
         if ($this->paginationUsed) {

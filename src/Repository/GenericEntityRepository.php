@@ -9,6 +9,7 @@ use Doctrine\Common\Collections\Expr\Comparison;
 use Doctrine\Common\Collections\Expr\Expression;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\EntityRepository;
+use Doctrine\ORM\Query;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use Siganushka\GenericBundle\Attribute\QueryFilter;
@@ -50,6 +51,14 @@ class GenericEntityRepository extends EntityRepository
         }
 
         return $qb;
+    }
+
+    /**
+     * Override to customize the query before it is executed.
+     */
+    public function prepareQuery(Query $query): Query
+    {
+        return $query;
     }
 
     /**

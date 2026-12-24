@@ -14,6 +14,7 @@ use Knp\Component\Pager\PaginatorInterface;
 use PHPUnit\Framework\TestCase;
 use Siganushka\GenericBundle\Dto\PageQueryDto;
 use Siganushka\GenericBundle\Event\AbstractEntityEvent;
+use Siganushka\GenericBundle\Repository\GenericEntityRepository;
 use Siganushka\GenericBundle\Tests\Fixtures\CrudController;
 use Siganushka\GenericBundle\Tests\Fixtures\WebCrudController;
 use Symfony\Component\HttpFoundation\Request;
@@ -29,6 +30,7 @@ class CrudTraitsTest extends TestCase
     {
         $controller = new CrudController();
         $controller->queryBuilder = $this->createQueryBuilder([]);
+        $controller->entityManager = $this->createEntityManager('id', $this->createMock(EntityRepository::class));
 
         $serializer = $this->createMock(SerializerInterface::class);
         $serializer->method('serialize')->willReturn('[]');
@@ -37,6 +39,40 @@ class CrudTraitsTest extends TestCase
 
         static::assertSame('[]', $response->getContent());
         static::assertSame(['LIST'], $controller->operations);
+    }
+
+    public function testCollectionAppliesPrepareQuery(): void
+    {
+        $controller = new CrudController(paginationUsed: true);
+
+        $query = $this->createMock(Query::class);
+        $preparedQuery = $this->createMock(Query::class);
+
+        $queryBuilder = $this->createMock(QueryBuilder::class);
+        $queryBuilder->method('getQuery')->willReturn($query);
+
+        $repository = $this->createMock(GenericEntityRepository::class);
+        $repository->expects(static::once())
+            ->method('prepareQuery')
+            ->with($query)
+            ->willReturn($preparedQuery)
+        ;
+
+        $controller->queryBuilder = $queryBuilder;
+        $controller->entityManager = $this->createEntityManager('id', $repository);
+
+        $pagination = $this->createMock(PaginationInterface::class);
+        $paginator = $this->createMock(PaginatorInterface::class);
+        $paginator->expects(static::once())
+            ->method('paginate')
+            ->with($preparedQuery, 2, 20)
+            ->willReturn($pagination)
+        ;
+
+        $serializer = $this->createMock(SerializerInterface::class);
+        $serializer->method('serialize')->willReturn('[]');
+
+        $controller->getCollection(new Request(), $serializer, new PageQueryDto(2, 20), $paginator);
     }
 
     public function testCollectionIsDenied(): void
@@ -94,6 +130,7 @@ class CrudTraitsTest extends TestCase
     {
         $controller = new CrudController(paginationUsed: true);
         $controller->queryBuilder = $this->createQueryBuilder([]);
+        $controller->entityManager = $this->createEntityManager('id', $this->createMock(EntityRepository::class));
 
         $this->expectException(\LogicException::class);
         $this->expectExceptionMessage('Pagination is enabled');
@@ -105,6 +142,7 @@ class CrudTraitsTest extends TestCase
     {
         $controller = new CrudController(paginationUsed: true);
         $controller->queryBuilder = $this->createQueryBuilder([]);
+        $controller->entityManager = $this->createEntityManager('id', $this->createMock(EntityRepository::class));
 
         $pagination = $this->createMock(PaginationInterface::class);
         $paginator = $this->createMock(PaginatorInterface::class);
@@ -122,10 +160,49 @@ class CrudTraitsTest extends TestCase
         static::assertSame('{}', $response->getContent());
     }
 
+    public function testIndexAppliesPrepareQuery(): void
+    {
+        $controller = new WebCrudController(paginationUsed: true);
+
+        $query = $this->createMock(Query::class);
+        $preparedQuery = $this->createMock(Query::class);
+
+        $queryBuilder = $this->createMock(QueryBuilder::class);
+        $queryBuilder->method('getQuery')->willReturn($query);
+
+        $repository = $this->createMock(GenericEntityRepository::class);
+        $repository->expects(static::once())
+            ->method('prepareQuery')
+            ->with($query)
+            ->willReturn($preparedQuery)
+        ;
+
+        $controller->queryBuilder = $queryBuilder;
+        $controller->entityManager = $this->createEntityManager('id', $repository);
+
+        $pagination = $this->createMock(PaginationInterface::class);
+        $paginator = $this->createMock(PaginatorInterface::class);
+        $paginator->expects(static::once())
+            ->method('paginate')
+            ->with($preparedQuery, 3, 50)
+            ->willReturn($pagination)
+        ;
+
+        $twig = $this->createMock(Environment::class);
+        $twig->expects(static::once())
+            ->method('render')
+            ->with(static::stringContains('index.html.twig'), ['pagination' => $pagination])
+            ->willReturn('html')
+        ;
+
+        $controller->index(new Request(), $this->createMock(DenormalizerInterface::class), $twig, new PageQueryDto(3, 50), $paginator);
+    }
+
     public function testIndexPassesPageQueryDto(): void
     {
         $controller = new WebCrudController(paginationUsed: true);
         $controller->queryBuilder = $this->createQueryBuilder([]);
+        $controller->entityManager = $this->createEntityManager('id', $this->createMock(EntityRepository::class));
 
         $pagination = $this->createMock(PaginationInterface::class);
         $paginator = $this->createMock(PaginatorInterface::class);

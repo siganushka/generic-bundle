@@ -7,6 +7,7 @@ namespace Siganushka\GenericBundle\Tests\Repository;
 use Doctrine\Common\Collections\Expr\Expression;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\ClassMetadata;
+use Doctrine\ORM\Query;
 use Doctrine\ORM\Query\QueryExpressionVisitor;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
@@ -90,6 +91,16 @@ class GenericEntityRepositoryTest extends TestCase
 
         $dto = new QueryFilterDtoInvalidWhen(q: 'hello');
         GenericEntityRepository::createCriteriaFromDto($dto);
+    }
+
+    public function testPrepareQueryReturnsSameQuery(): void
+    {
+        $query = $this->createMock(Query::class);
+        $query->expects(static::never())->method('setFetchMode');
+
+        $repository = $this->createRepository(Foo::class);
+
+        static::assertSame($query, $repository->prepareQuery($query));
     }
 
     public function testCreateNewWithArgumentCountException(): void
