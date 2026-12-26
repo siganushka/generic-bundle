@@ -79,8 +79,9 @@ $qb = $this->productRepository->createQueryBuilderWithQueryDto('p', $dto);
 
 - `createQueryBuilderWithOrderBy()`：按主键稳定排序创建 `QueryBuilder`，可传入 `\SortDirection::Ascending` 改为正序；
 - `createQueryBuilderWithQueryDto()`：按仓库默认排序创建 `QueryBuilder` 并应用 DTO 上的 `QueryFilter`；
-- `createNew()`：按构造函数参数创建实体实例；
-- `createCriteriaFromQueryDto()`：将带有 `QueryFilter` 的 `DTO` 转换为 `Criteria`。
+- `createNew()`：按构造函数参数创建实体实例。
+
+需要单独获取 `Criteria` 时，使用 `Siganushka\GenericBundle\Doctrine\QueryFilterCriteriaFactory::create($dto)`。
 
 ### 与 CRUD 集成
 
