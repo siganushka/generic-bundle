@@ -37,6 +37,8 @@ class ProductQueryDto
 
 支持的表达式：`EQ`、`NEQ`、`LT`、`LTE`、`GT`、`GTE`、`IN`、`NIN`、`CONTAINS`、`MEMBER_OF`、`STARTS_WITH`、`ENDS_WITH`。
 
+`QueryFilter` 仅支持 `Criteria` 能表达的表达式；`INSTANCE OF` 等 DQL 专属条件请通过 `QueryBuilder` 直接追加。
+
 `IN`/`NIN` 的值以数组形式传入，同时也接受标量，会按单元素数组处理，因此 `?categoryIds[]=1&categoryIds[]=2` 与 `?categoryIds=1` 都能正常工作。
 
 未开启 `forceOnNull` 时，值为 `null`、空字符串或空数组的条件会被自动跳过；开启后，`null` 或空字符串会生成 `IS NULL` 条件，可用于筛选“未设置”的数据。
@@ -65,32 +67,20 @@ public static function isEnabled(self $dto): bool
 public readonly ?DateRangeDto $createdAt = null;
 ```
 
-### 在仓库中使用
+### 在仓库与控制器中使用
 
 继承 `GenericEntityRepository` 的仓库会被自动注册为 `doctrine.repository_service`，无需手动配置：
 
 ```php
-// ./src/Repository/ProductRepository.php
-
-use Doctrine\ORM\QueryBuilder;
-use Siganushka\GenericBundle\Repository\GenericEntityRepository;
-
-class ProductRepository extends GenericEntityRepository
-{
-    public function createQueryBuilderWithFilter(string $alias, ProductQueryDto $dto): QueryBuilder
-    {
-        return $this->createQueryBuilderWithOrderBy($alias)
-            ->addCriteria(self::createCriteriaFromDto($dto))
-        ;
-    }
-}
+$qb = $this->productRepository->createQueryBuilderWithQueryDto('p', $dto);
 ```
 
 `GenericEntityRepository` 同时提供：
 
-- `createQueryBuilderWithOrderBy()`：按主键倒序创建 `QueryBuilder`，可传入 `\SortDirection::Ascending` 改为正序；
+- `createQueryBuilderWithOrderBy()`：按主键稳定排序创建 `QueryBuilder`，可传入 `\SortDirection::Ascending` 改为正序；
+- `createQueryBuilderWithQueryDto()`：按仓库默认排序创建 `QueryBuilder` 并应用 DTO 上的 `QueryFilter`；
 - `createNew()`：按构造函数参数创建实体实例；
-- `createCriteriaFromDto()`：将 `QueryFilter` 定义的 `DTO` 转换为 `Criteria`。
+- `createCriteriaFromQueryDto()`：将带有 `QueryFilter` 的 `DTO` 转换为 `Criteria`。
 
 ### 与 CRUD 集成
 
@@ -99,7 +89,7 @@ class ProductRepository extends GenericEntityRepository
 ```php
 protected function createEntityQueryBuilder(ProductQueryDto $dto): QueryBuilder
 {
-    return $this->entityManager->getRepository(Product::class)->createQueryBuilderWithFilter('entity', $dto);
+    return $this->entityManager->getRepository(Product::class)->createQueryBuilderWithQueryDto('entity', $dto);
 }
 ```
 

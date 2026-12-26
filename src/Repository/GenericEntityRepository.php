@@ -69,7 +69,28 @@ class GenericEntityRepository extends EntityRepository
         return (new \ReflectionClass($this->getEntityName()))->newInstanceArgs($args);
     }
 
+    /**
+     * Creates a QueryBuilder with the default ordering and QueryFilter criteria from the query DTO.
+     */
+    public function createQueryBuilderWithQueryDto(string $alias, object $dto): QueryBuilder
+    {
+        $criteria = self::createCriteriaFromQueryDto($dto);
+
+        $qb = $this->createQueryBuilderWithOrderBy($alias);
+        $qb->addCriteria($criteria);
+
+        return $qb;
+    }
+
+    /**
+     * @deprecated since 1.4, use createCriteriaFromQueryDto() instead.
+     */
     public static function createCriteriaFromDto(object $dto): Criteria
+    {
+        return self::createCriteriaFromQueryDto($dto);
+    }
+
+    public static function createCriteriaFromQueryDto(object $dto): Criteria
     {
         $expressions = [];
         foreach ((new \ReflectionClass($dto))->getProperties() as $property) {

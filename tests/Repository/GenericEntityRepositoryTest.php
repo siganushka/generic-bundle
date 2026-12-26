@@ -57,9 +57,9 @@ class GenericEntityRepositoryTest extends TestCase
     }
 
     #[DataProvider('queryFilterProvider')]
-    public function testCreateCriteriaFromDto(object $dto, ?string $dql): void
+    public function testCreateCriteriaFromQueryDto(object $dto, ?string $dql): void
     {
-        $criteria = GenericEntityRepository::createCriteriaFromDto($dto);
+        $criteria = GenericEntityRepository::createCriteriaFromQueryDto($dto);
 
         $whereExpression = $criteria->getWhereExpression();
         if (null === $dql) {
@@ -75,22 +75,43 @@ class GenericEntityRepositoryTest extends TestCase
         }
     }
 
-    public function testCreateCriteriaFromDtoWithExprException(): void
+    public function testCreateCriteriaFromQueryDtoWithExprException(): void
     {
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('The QueryFilter::expr with value "INVALID" is not supported');
 
         $dto = new QueryFilterDtoInvalidExpr(q: 'hello');
-        GenericEntityRepository::createCriteriaFromDto($dto);
+        GenericEntityRepository::createCriteriaFromQueryDto($dto);
     }
 
-    public function testCreateCriteriaFromDtoWithWhenException(): void
+    public function testCreateCriteriaFromQueryDtoWithWhenException(): void
     {
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('The QueryFilter::when is not a callable expression');
 
         $dto = new QueryFilterDtoInvalidWhen(q: 'hello');
-        GenericEntityRepository::createCriteriaFromDto($dto);
+        GenericEntityRepository::createCriteriaFromQueryDto($dto);
+    }
+
+    public function testCreateCriteriaFromDtoDelegatesToQueryDto(): void
+    {
+        $dto = new QueryFilterDto(q1: 'q1_value');
+
+        static::assertEquals(
+            GenericEntityRepository::createCriteriaFromQueryDto($dto),
+            GenericEntityRepository::createCriteriaFromDto($dto)
+        );
+    }
+
+    public function testCreateQueryBuilderWithQueryDto(): void
+    {
+        $repository = $this->createRepository(Foo::class);
+        $dto = new QueryFilterDto(q1: 'q1_value');
+
+        static::assertSame(
+            'SELECT f FROM Siganushka\GenericBundle\Tests\Repository\Foo f WHERE f.q1 = :q1 ORDER BY f.id DESC',
+            $repository->createQueryBuilderWithQueryDto('f', $dto)->getDQL()
+        );
     }
 
     public function testPrepareQueryReturnsSameQuery(): void
