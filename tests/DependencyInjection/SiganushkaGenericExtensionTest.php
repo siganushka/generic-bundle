@@ -51,11 +51,11 @@ final class SiganushkaGenericExtensionTest extends TestCase
 
         /** @var Reference */
         $decorated = $knpPaginatorDecorator->getArgument('$decorated');
-        static::assertSame('siganushka_generic.knp_paginator_decorator.inner', $decorated->__toString());
+        static::assertSame('siganushka_generic.knp_paginator_decorator.inner', (string) $decorated);
 
         /** @var Reference */
         $requestStack = $knpPaginatorDecorator->getArgument('$requestStack');
-        static::assertSame('request_stack', $requestStack->__toString());
+        static::assertSame('request_stack', (string) $requestStack);
 
         $pageQueryValueResolver = $container->getDefinition('siganushka_generic.page_query_value_resolver');
         static::assertSame([
@@ -73,7 +73,7 @@ final class SiganushkaGenericExtensionTest extends TestCase
 
         /** @var Reference */
         $httpUtils = $mockAuthenticator->getArgument('$httpUtils');
-        static::assertSame('security.http_utils', $httpUtils->__toString());
+        static::assertSame('security.http_utils', (string) $httpUtils);
 
         $nestableListener = $container->getDefinition('siganushka_generic.doctrine.nestable_listener');
         static::assertSame([
@@ -103,11 +103,11 @@ final class SiganushkaGenericExtensionTest extends TestCase
 
         /** @var Reference */
         $managerRegistry = $serializerDumpCommand->getArgument('$managerRegistry');
-        static::assertSame('doctrine', $managerRegistry->__toString());
+        static::assertSame('doctrine', (string) $managerRegistry);
 
         /** @var Reference */
         $metadataFactory = $serializerDumpCommand->getArgument('$metadataFactory');
-        static::assertSame('serializer.mapping.class_metadata_factory', $metadataFactory->__toString());
+        static::assertSame('serializer.mapping.class_metadata_factory', (string) $metadataFactory);
 
         static::assertSame('%kernel.project_dir%/config/serializer', $serializerDumpCommand->getArgument('$serializationDir'));
     }
@@ -162,7 +162,7 @@ final class SiganushkaGenericExtensionTest extends TestCase
 
         /** @var Reference */
         $requestStack = $csrfTypeExtension->getArgument('$requestStack');
-        static::assertSame('request_stack', $requestStack->__toString());
+        static::assertSame('request_stack', (string) $requestStack);
 
         $formErrorNormalizer = $container->getDefinition('siganushka_generic.serializer.form_error_normalizer');
         static::assertTrue($formErrorNormalizer->hasTag('serializer.normalizer'));

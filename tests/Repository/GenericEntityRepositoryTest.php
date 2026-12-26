@@ -71,7 +71,7 @@ class GenericEntityRepositoryTest extends TestCase
 
             $queryExpression = $visitor->dispatch($whereExpression);
             static::assertInstanceOf(\Stringable::class, $queryExpression);
-            static::assertSame($dql, $queryExpression->__toString());
+            static::assertSame($dql, (string) $queryExpression);
         }
     }
 
